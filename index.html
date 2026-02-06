@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Front End Developer | Creative Portfolio</title>
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --text-main: #f5f5f7;
+            --text-dim: #86868b;
+            --accent: #2997ff; /* Apple Blue */
+            --accent-glow: rgba(41, 151, 255, 0.4);
+            --border: #333;
+            --easing: cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            cursor: none; /* Custom cursor implementation */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- Custom Cursor --- */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: white;
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        body:hover .cursor-outline.hovered {
+            width: 80px;
+            height: 80px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: transparent;
+            backdrop-filter: blur(2px);
+        }
+
+        /* --- Navigation (Apple Style) --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(20px);
+            z-index: 100;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 0.8rem;
+            transition: color 0.3s var(--easing);
+        }
+
+        .nav-links a:hover {
+            color: var(--text-main);
+        }
+
+        /* --- Layout Containers --- */
+        main {
+            position: relative;
+        }
+
+        section {
+            min-height: 100vh;
+            width: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 5vw;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* --- Typography (Apple/Active Theory) --- */
+        h1 {
+            font-size: clamp(4rem, 10vw, 12rem);
+            font-weight: 700;
+            line-height: 0.9;
+            letter-spacing: -0.04em;
+            background: linear-gradient(180deg, #fff, #666);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            opacity: 0; /* JS reveal */
+            transform: translateY(30px);
+        }
+
+        h2 {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 40px;
+        }
+
+        p {
+            font-size: clamp(1rem, 1.5vw, 1.5rem);
+            color: var(--text-dim);
+            line-height: 1.5;
+            max-width: 600px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            border-radius: 30px;
+            background: var(--text-main);
+            color: var(--bg-color);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: transform 0.3s var(--easing), box-shadow 0.3s var(--easing);
+            width: fit-content;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+
+        /* --- Hero Section (Bruno Simon / Canvas) --- */
+        #hero {
+            overflow: hidden;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.6;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            pointer-events: none; /* Let clicks pass to canvas if needed */
+        }
+
+        .hero-subtitle {
+            color: var(--accent);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        /* --- Work Section (Locomotive/Resn Grid) --- */
+        #work {
+            background: #0f0f0f;
+        }
+
+        .project-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 150px;
+            padding-top: 100px;
+            padding-bottom: 100px;
+        }
+
+        .project-item {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .project-item:nth-child(even) {
+            align-items: flex-end;
+            text-align: right;
+        }
+
+        .media-wrapper {
+            width: 100%;
+            height: 60vh;
+            overflow: hidden;
+            border-radius: 20px;
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 1s var(--easing);
+        }
+
+        .project-item:hover .media-wrapper {
+            transform: scale(1);
+        }
+
+        .media-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 1.5s var(--easing), filter 0.5s ease;
+            filter: grayscale(100%);
+        }
+
+        .project-item:hover .media-wrapper img {
+            transform: scale(1.1);
+            filter: grayscale(0%);
+        }
+
+        .project-info {
+            max-width: 500px;
+        }
+
+        .tags {
+            font-size: 0.8rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* --- About Section --- */
+        #about {
+            background: var(--bg-color);
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 50px;
+        }
+
+        .about-text {
+            flex: 1;
+        }
+
+        .skills-container {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .skill-tag {
+            padding: 10px 20px;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            transition: all 0.3s ease;
+        }
+
+        .skill-tag:hover {
+            border-color: var(--text-main);
+            color: var(--text-main);
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* --- Footer --- */
+        footer {
+            padding: 50px 5vw;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        .social-link {
+            color: var(--text-main);
+            text-decoration: none;
+            margin-left: 20px;
+            position: relative;
+        }
+        
+        .social-link::after {
+            content: '';
+            position: absolute;
+            width: 0%;
+            height: 1px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--accent);
+            transition: width 0.3s var(--easing);
+        }
+
+        .social-link:hover::after {
+            width: 100%;
+        }
+
+        /* --- Utilities --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 1s var(--easing), transform 1s var(--easing);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            h1 { font-size: 4rem; }
+            #about { flex-direction: column; align-items: flex-start; }
+            .project-item:nth-child(even) { align-items: flex-start; text-align: left; }
+            .nav-links { display: none; } /* Simplified for demo */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-outline" id="cursor-outline"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#" class="logo">Dev.</a>
+        <div class="nav-links">
+            <a href="#work" class="hover-trigger">Work</a>
+            <a href="#about" class="hover-trigger">About</a>
+            <a href="#contact" class="hover-trigger">Contact</a>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Hero Section with Canvas Animation -->
+        <section id="hero">
+            <canvas id="hero-canvas"></canvas>
+            <div class="hero-content">
+                <span class="hero-subtitle reveal">Creative Front-End Developer</span>
+                <h1 class="reveal">Crafting<br>Digital<br>Realities.</h1>
+                <p class="reveal" style="transition-delay: 0.2s;">
+                    Specializing in high-performance WebGL interactions, smooth scrolling, and immersive digital experiences inspired by the best in the industry.
+                </p>
+                <a href="#work" class="btn hover-trigger reveal" style="transition-delay: 0.3s;">View Selected Works</a>
+            </div>
+        </section>
+
+        <!-- Work Section (Showcasing the provided image) -->
+        <section id="work">
+            <h2 class="reveal">Selected Works</h2>
+            <div class="project-grid">
+                
+                <!-- Project 1: The User's Image -->
+                <div class="project-item reveal">
+                    <div class="media-wrapper hover-trigger">
+                        <!-- Using the specific URL provided in the prompt -->
+                        <img src="https://z-cdn-media.chatglm.cn/files/900e14fa-8108-45de-a669-dd595d45217a.jpg?auth_key=1870386527-f1545fa94c724c5fa583ab5c55a124b6-0-6fedd0ca17c2a69de74a6f0e0496477f" 
+                             alt="Portrait photography project with soft lighting and modern styling">
+                    </div>
+                    <div class="project-info">
+                        <span class="tags">Photography / Art Direction</span>
+                        <h3>Ethereal Portrait</h3>
+                        <p>An exploration of light and texture. Capturing the subtle interplay between soft indoor ambient lighting and modern fashion aesthetics. Built with a responsive grid and high-fidelity image optimization.</p>
+                    </div>
+                </div>
+
+                <!-- Project 2: Placeholder for "Apple-style" product -->
+                <div class="project-item reveal">
+                    <div class="project-info">
+                        <span class="tags">eCommerce / Three.js</span>
+                        <h3>TechProduct Pro</h3>
+                        <p>A seamless 3D product configuration experience. Features real-time material switching, 360-degree rotation, and physics-based interaction patterns inspired by Active Theory.</p>
+                    </div>
+                    <div class="media-wrapper hover-trigger">
+                        <!-- Abstract geometric placeholder -->
+                        <img src="https://picsum.photos/seed/tech/800/600" alt="3D Product Configurator Interface">
+                    </div>
+                </div>
+
+                <!-- Project 3: Placeholder for "Resn-style" interactive -->
+                <div class="project-item reveal">
+                    <div class="media-wrapper hover-trigger">
+                         <!-- Abstract colorful placeholder -->
+                        <img src="https://picsum.photos/seed/art/800/600" alt="Interactive Art Installation">
+                    </div>
+                    <div class="project-info">
+                        <span class="tags">Interactive / WebGL</span>
+                        <h3>Fluid Dynamics</h3>
+                        <p>An award-winning digital installation exploring fluid simulation. Users can manipulate the viscosity and color of digital smoke in real-time using gesture recognition.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about">
+            <div class="about-text reveal">
+                <span class="tags">About Me</span>
+                <h2>Bridging design<br>and technology.</h2>
+                <p>I am a front-end developer obsessed with motion and detail. I don't just build websites; I build experiences that feel alive. My approach combines the clean aesthetics of Apple with the chaotic creativity of Resn.</p>
+            </div>
+            <div class="skills-container reveal">
+                <span class="skill-tag hover-trigger">JavaScript (ES6+)</span>
+                <span class="skill-tag hover-trigger">WebGL / Three.js</span>
+                <span class="skill-tag hover-trigger">React / Vue</span>
+                <span class="skill-tag hover-trigger">GLSL Shaders</span>
+                <span class="skill-tag hover-trigger">GSAP Animation</span>
+                <span class="skill-tag hover-trigger">Canvas API</span>
+                <span class="skill-tag hover-trigger">Web Performance</span>
+                <span class="skill-tag hover-trigger">UI/UX Design</span>
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section id="contact" style="min-height: 50vh; justify-content: center; text-align: center;">
+            <h2 class="reveal">Ready to collaborate?</h2>
+            <p class="reveal">Let's build something extraordinary together.</p>
+            <a href="mailto:hello@example.com" class="btn hover-trigger reveal">Get In Touch</a>
+        </section>
+    </main>
+
+    <footer>
+        <span>&copy; 2024 Front-End Developer Portfolio.</span>
+        <div>
+            <a href="#" class="social-link hover-trigger">GitHub</a>
+            <a href="#" class="social-link hover-trigger">LinkedIn</a>
+            <a href="#" class="social-link hover-trigger">Twitter</a>
+        </div>
+    </footer>
+
+    <script>
+        // --- 1. Custom Cursor Logic ---
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+        const hoverTriggers = document.querySelectorAll('.hover-trigger');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            // Dot follows immediately
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            // Outline follows with slight delay (animation in CSS transition)
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        // Hover effects for cursor
+        hoverTriggers.forEach(trigger => {
+            trigger.addEventListener('mouseenter', () => {
+                cursorOutline.classList.add('hovered');
+            });
+            trigger.addEventListener('mouseleave', () => {
+                cursorOutline.classList.remove('hovered');
+            });
+        });
+
+        // --- 2. Scroll Reveal Animation (Intersection Observer) ---
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // --- 3. Interactive Canvas Animation (Hero Section) ---
+        // Inspired by Bruno Simon's generative backgrounds
+        const canvas = document.getElementById('hero-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let particles = [];
+
+        // Resize handling
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Particle Class
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2 + 1;
+                this.color = Math.random() > 0.5 ? '#2997ff' : '#333333'; // Accent or dark gray
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Bounce off edges
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        // Initialize Particles
+        for (let i = 0; i < 50; i++) {
+            particles.push(new Particle());
+        }
+
+        // Mouse interaction for canvas
+        let mouse = { x: null, y: null };
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+            
+            // Add a temporary particle on mouse move
+            if(particles.length < 70) {
+                const p = new Particle();
+                p.x = e.x;
+                p.y = e.y;
+                p.vx = (Math.random() - 0.5) * 2;
+                p.vy = (Math.random() - 0.5) * 2;
+                p.color = '#ffffff';
+                particles.push(p);
+                // Remove it later to keep performance
+                setTimeout(() => {
+                    particles.shift();
+                }, 2000);
+            }
+        });
+
+        // Animation Loop
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // Draw connections
+            particles.forEach((p, index) => {
+                p.update();
+                p.draw();
+
+                // Connect particles close to each other
+                for (let j = index; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    
+                    if (dist < 150) {
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${1 - dist/150})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+                    }
+                }
+
+                // Connect to mouse
+                if (mouse.x) {
+                    const distMouse = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+                    if (distMouse < 200) {
+                        ctx.strokeStyle = `rgba(41, 151, 255, ${1 - distMouse/200})`; // Blue connection
+                        ctx.lineWidth = 0.8;
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.stroke();
+                    }
+                }
+            });
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // --- 4. Smooth Scroll (Basic Locomotive imitation) ---
+        // Since we can't load external libraries, we simulate the smooth feel
+        // by adding a slight parallax effect to the media wrappers on scroll.
+        
+        window.addEventListener('scroll', () => {
+            const scrolled = window.scrollY;
+            const mediaWrappers = document.querySelectorAll('.media-wrapper');
+            
+            mediaWrappers.forEach((wrapper, index) => {
+                const speed = 0.05;
+                const rect = wrapper.getBoundingClientRect();
+                // Only animate if in view
+                if (rect.top < window.innerHeight && rect.bottom > 0) {
+                    // Move the image slightly inside the container
+                    const img = wrapper.querySelector('img');
+                    img.style.transform = `scale(1.1) translateY(${scrolled * speed * (index % 2 === 0 ? 1 : -1)}px)`;
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
